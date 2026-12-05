@@ -1,0 +1,26 @@
+# Horizontal Pod Autoscaler: escala el Deployment web-app según el uso de CPU.
+# Requiere Metrics Server y que el contenedor tenga resources.requests.cpu.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web-app-hpa
+  labels:
+    app: web-app
+spec:
+  scaleTargetRef:           # Deployment que se va a escalar
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web-app
+  minReplicas: 2
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 50   # objetivo: 50 % del request de CPU (50m -> 25m)
+  behavior:
+    scaleDown:
+      # Por defecto son 300 s; se reduce a 60 s para observar la bajada más rápido.
+      stabilizationWindowSeconds: 60

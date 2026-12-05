@@ -1,0 +1,12 @@
+# Clúster local de Kubernetes con kind (1 nodo control-plane).
+# Se mapea el NodePort 30080 del nodo al puerto 30080 del host
+# para poder acceder al Service tipo NodePort desde el navegador.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: gitops
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP

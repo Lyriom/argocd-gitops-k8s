@@ -1,0 +1,24 @@
+# Generador de carga para probar el HPA (NO forma parte de la app sincronizada).
+#   kubectl apply  -f load-test/load-generator.yml   # inicia la carga
+#   kubectl delete -f load-test/load-generator.yml   # detiene la carga
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: web-app
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: load-generator
+  template:
+    metadata:
+      labels:
+        app: load-generator
+    spec:
+      containers:
+        - name: busybox
+          image: busybox:1.36
+          command: ["/bin/sh", "-c"]
+          args:
+            - while true; do wget -q -O /dev/null http://web-app-svc.web-app.svc.cluster.local; done

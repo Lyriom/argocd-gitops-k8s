@@ -1,0 +1,51 @@
+# Deployment de la aplicación web (nginxdemos/hello).
+# Muestra una página con el nombre y la IP del pod que atendió la petición,
+# lo que permite ver el balanceo entre réplicas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-app
+  labels:
+    app: web-app
+    tier: frontend
+spec:
+  # Réplicas iniciales. Luego el HPA controla este valor (entre 2 y 5);
+  # Argo CD ignora este campo (ver argocd/application.yml -> ignoreDifferences).
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: web-app          # debe coincidir con las labels del template
+  template:
+    metadata:
+      labels:
+        app: web-app        # usada por el selector del Deployment y del Service
+        tier: frontend
+        version: "0.3"
+    spec:
+      containers:
+        - name: web
+          image: nginxdemos/hello:0.3
+          ports:
+            - name: http
+              containerPort: 80   # puerto expuesto por la aplicación
+              protocol: TCP
+          resources:
+            requests:             # lo que el scheduler reserva (base del % del HPA)
+              cpu: 50m
+              memory: 32Mi
+            limits:               # máximo que puede consumir el contenedor
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10

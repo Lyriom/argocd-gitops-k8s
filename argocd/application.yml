@@ -1,0 +1,34 @@
+# Aplicación de Argo CD (definida de forma declarativa).
+# Apunta al repositorio Git (fuente de verdad) y a la carpeta k8s/,
+# con sincronización automática, prune y self-heal.
+#   kubectl apply -f argocd/application.yml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: web-app
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Lyriom/argocd-gitops-k8s.git
+    targetRevision: main
+    path: k8s                      # ruta de los manifiestos dentro del repo
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: web-app
+  syncPolicy:
+    automated:                     # Automated Sync
+      prune: true                  # borra del clúster lo que se elimine del repo
+      selfHeal: true               # revierte cambios manuales hechos en el clúster
+    syncOptions:
+      - CreateNamespace=true
+      - RespectIgnoreDifferences=true
+  # El HPA modifica spec.replicas del Deployment. Sin esto, self-heal lo
+  # consideraría una desviación y devolvería el Deployment a 2 réplicas.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers:
+        - /spec/replicas
