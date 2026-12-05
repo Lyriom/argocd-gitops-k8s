@@ -21,11 +21,11 @@ spec:
       labels:
         app: web-app        # usada por el selector del Deployment y del Service
         tier: frontend
-        version: "0.3"
+        version: "0.4"
     spec:
       containers:
         - name: web
-          image: nginxdemos/hello:0.3
+          image: nginxdemos/hello:0.4
           ports:
             - name: http
               containerPort: 80   # puerto expuesto por la aplicación
